@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Esfera de Cristal: Galaxia de Tulipanes para Jorlenne</title>
+
+  <style>
+    /* =========================================================================
+       VARIABLES Y ESTILOS BASE (100% AUTOCONTENIDO, SIN DEPENDENCIAS EXTERNAS)
+       ========================================================================= */
+    :root {
+      --bg-deep: #05020e;
+      --rose-gold: #f4c6b8;
+      --rose-gold-bright: #ffe5d9;
+      --rose-glow: #ff6b9d;
+      --magenta-glow: #d946ef;
+      --gold-warm: #ffe4a1;
+      --glass-border: rgba(255, 212, 226, 0.28);
+      --font-serif: "Cormorant Garamond", "Playfair Display", "Didot", Georgia, "Times New Roman", serif;
+      --font-sans: "Quicksand", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: #fff5f8;
+      font-family: var(--font-sans);
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+    }
+
+    #galaxyCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      z-index: 1;
+      cursor: grab;
+    }
+
+    #galaxyCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Superficies Glassmorphism refinadas */
+    .glass-panel {
+      background: linear-gradient(145deg, rgba(28, 12, 50, 0.72) 0%, rgba(11, 5, 26, 0.86) 100%);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 20px 55px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 240, 235, 0.16),
+        0 0 36px rgba(255, 107, 157, 0.16);
+    }
+
+    .glass-pill {
+      background: rgba(18, 8, 36, 0.54);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 205, 222, 0.25);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.42), 0 0 14px rgba(255, 107, 157, 0.12);
+    }
+
+    /* Botón luminoso elegante */
+    .btn-luminous {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 214, 224, 0.5);
+      background: linear-gradient(135deg, rgba(255, 107, 157, 0.28) 0%, rgba(168, 56, 156, 0.4) 100%);
+      color: #fff6f9;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(255, 107, 157, 0.3), inset 0 0 14px rgba(255, 228, 161, 0.2);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .btn-luminous:hover, .btn-luminous:active {
+      transform: translateY(-2px) scale(1.02);
+      border-color: rgba(255, 228, 161, 0.88);
+      box-shadow: 0 0 40px rgba(255, 107, 157, 0.55), 0 0 18px rgba(255, 228, 161, 0.35);
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 224, 234, 0.82);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--gold-warm);
+      border-color: rgba(255, 228, 161, 0.65);
+      transform: scale(1.06);
+    }
+
+    /* =========================================================================
+       1. VELO DE ENTRADA ELEGANTE
+       ========================================================================= */
+    #introVeil {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 42%, rgba(32, 12, 60, 0.86) 0%, rgba(10, 4, 24, 0.94) 68%, rgba(5, 2, 14, 0.98) 100%);
+      transition: opacity 1.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.3s ease;
+    }
+
+    #introVeil.veil-gone {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-tulip {
+      margin-bottom: 22px;
+      animation: floatGentle 4.2s ease-in-out infinite;
+      filter: drop-shadow(0 0 24px rgba(255, 107, 157, 0.68));
+    }
+
+    .intro-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.36em;
+      text-transform: uppercase;
+      color: var(--rose-gold);
+      margin-bottom: 12px;
+    }
+
+    .intro-title {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(2.1rem, 6.5vw, 3.6rem);
+      line-height: 1.16;
+      background: linear-gradient(135deg, #ffe8b8 0%, #ffd2e0 48%, #f4c6b8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 24px rgba(255, 160, 195, 0.42));
+      margin-bottom: 16px;
+      max-width: 560px;
+    }
+
+    .intro-sub {
+      font-size: 0.94rem;
+      color: rgba(255, 232, 242, 0.78);
+      max-width: 390px;
+      line-height: 1.65;
+      margin-bottom: 36px;
+    }
+
+    /* =========================================================================
+       2. HUD SUPERIOR MINIMALISTA (SOLO CONTADOR Y BOTÓN DE AUDIO)
+       ========================================================================= */
+    #hudTop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 16px 18px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    #hudTop.visible, #hudBottom.visible {
+      opacity: 1;
+    }
+
+    .hud-brand {
+      display: none;
+      flex-direction: column;
+      justify-self: start;
+    }
+
+    @media (min-width: 640px) {
+      #hudTop { padding: 20px 28px; }
+      .hud-brand { display: flex; }
+    }
+
+    .hud-recipient-name {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.25rem;
+      color: var(--rose-gold-bright);
+      line-height: 1.1;
+      text-shadow: 0 0 16px rgba(255, 107, 157, 0.48);
+    }
+
+    .hud-subtitle {
+      font-size: 0.62rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: rgba(255, 205, 222, 0.58);
+      margin-top: 2px;
+    }
+
+    .wish-counter-pill {
+      grid-column: 2;
+      justify-self: center;
+      padding: 8px 18px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      color: rgba(255, 240, 246, 0.94);
+      pointer-events: auto;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gold-warm);
+      box-shadow: 0 0 12px var(--gold-warm);
+      animation: pulseGlow 2.2s infinite;
+    }
+
+    .hud-right {
+      grid-column: 3;
+      justify-self: end;
+      pointer-events: auto;
+    }
+
+    /* =========================================================================
+       3. HUD INFERIOR
+       ========================================================================= */
+    #hudBottom {
+      position: fixed;
+      bottom: 20px;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 1s ease;
+    }
+
+    .hint-bar {
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      color: rgba(255, 226, 238, 0.74);
+      background: rgba(8, 3, 18, 0.48);
+      backdrop-filter: blur(8px);
+      padding: 6px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+    }
+
+    #openHeartBtn {
+      pointer-events: auto;
+    }
+
+    /* =========================================================================
+       4. TARJETA DE PROMESA FLOTANTE (Al tocar una de las 5 esferas orbitando)
+       ========================================================================= */
+    #wishCardWrap {
+      position: fixed;
+      top: 76px;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: center;
+      padding: 0 16px;
+      pointer-events: none;
+    }
+
+    #wishCard {
+      max-width: 430px;
+      width: 100%;
+      border-radius: 24px;
+      padding: 22px 26px;
+      text-align: center;
+      position: relative;
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .wish-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold-warm);
+      margin-bottom: 6px;
+    }
+
+    .wish-title {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.7rem;
+      color: #fff2f8;
+      margin-bottom: 9px;
+      text-shadow: 0 0 18px rgba(255, 107, 157, 0.45);
+    }
+
+    .wish-text {
+      font-size: 0.93rem;
+      line-height: 1.65;
+      color: rgba(255, 240, 246, 0.92);
+    }
+
+    .close-small {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 225, 238, 0.8);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .close-small:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+
+    /* =========================================================================
+       5. CARTA FINAL EN CRISTAL (AL ABRIR EL CORAZÓN)
+       ========================================================================= */
+    #letterOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 50%, rgba(28, 7, 48, 0.32) 0%, rgba(5, 2, 14, 0.64) 100%);
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    #letterCard {
+      max-width: 520px;
+      width: 100%;
+      max-height: 84vh;
+      overflow-y: auto;
+      border-radius: 28px;
+      padding: 36px 28px 28px;
+      text-align: center;
+      position: relative;
+      border: 1px solid rgba(244, 198, 184, 0.38);
+      box-shadow:
+        0 24px 64px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 236, 225, 0.22),
+        0 0 42px rgba(255, 107, 157, 0.22);
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
+    }
+
+    .letter-tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--rose-gold);
+      margin-bottom: 10px;
+    }
+
+    .letter-recipient {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(1.85rem, 5.5vw, 2.6rem);
+      line-height: 1.2;
+      background: linear-gradient(135deg, #ffe8b8 0%, #ffd5e4 55%, #f4c6b8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 18px;
+    }
+
+    .letter-divider {
+      width: 78px;
+      height: 1px;
+      margin: 0 auto 22px;
+      background: linear-gradient(90deg, transparent, var(--rose-gold), var(--gold-warm), var(--rose-gold), transparent);
+    }
+
+    .letter-body {
+      font-family: var(--font-serif);
+      font-size: clamp(1.06rem, 2.8vw, 1.18rem);
+      line-height: 1.82;
+      color: rgba(255, 243, 248, 0.94);
+      white-space: pre-line;
+      margin-bottom: 26px;
+    }
+
+    .letter-signature {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.42rem;
+      color: var(--rose-gold-bright);
+      text-shadow: 0 0 16px rgba(244, 198, 184, 0.45);
+      margin-bottom: 24px;
+    }
+
+    /* Estados de visibilidad */
+    .is-hidden {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      transform: translateY(10px) scale(0.96);
+    }
+
+    .is-visible {
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+      transform: translateY(0) scale(1);
+    }
+
+    .hidden-el { display: none !important; }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.7; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LIENZO PRINCIPAL 3D PROCEDURAL -->
+  <canvas id="galaxyCanvas"></canvas>
+
+  <!-- 1. VELO DE ENTRADA ELEGANTE -->
+  <div id="introVeil">
+    <div class="intro-tulip" aria-hidden="true">
+      <svg width="84" height="98" viewBox="0 0 82 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="tulipGrad" x1="41" y1="8" x2="41" y2="56" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#ffe4a1" />
+            <stop offset="45%" stop-color="#ff7eb3" />
+            <stop offset="100%" stop-color="#b8297a" />
+          </linearGradient>
+          <linearGradient id="stemGrad" x1="41" y1="54" x2="41" y2="92" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#7ef2d4" />
+            <stop offset="100%" stop-color="#196b63" />
+          </linearGradient>
+        </defs>
+        <path d="M41 10C30 22 25 38 41 54C57 38 52 22 41 10Z" fill="url(#tulipGrad)" opacity="0.96" />
+        <path d="M23 20C21 38 28 52 41 55C34 42 32 30 23 20Z" fill="#ff9ac4" opacity="0.84" />
+        <path d="M59 20C61 38 54 52 41 55C48 42 50 30 59 20Z" fill="#ff9ac4" opacity="0.84" />
+        <path d="M41 55C41 68 40 79 41 92" stroke="url(#stemGrad)" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M41 76C30 71 24 63 23 56C31 59 38 66 41 76Z" fill="#3cc9a7" opacity="0.82" />
+        <path d="M41 72C51 67 56 60 57 54C50 57 44 63 41 72Z" fill="#2ea88c" opacity="0.72" />
+        <circle cx="41" cy="26" r="2.2" fill="#fff7d6" />
+      </svg>
+    </div>
+
+    <p class="intro-eyebrow">Una galaxia creada solo para ti</p>
+    <h1 class="intro-title">Para mi futura esposa, Jorlenne</h1>
+    <p class="intro-sub">
+      Guardé un jardín eterno de tulipanes dentro de este cristal. Gíralo con tus manos, descubre las 5 promesas que orbitan por ti y abre lo que guarda mi corazón.
+    </p>
+    <button id="enterBtn" class="btn-luminous">
+      <span>Entrar a nuestra galaxia</span>
+    </button>
+  </div>
+
+  <!-- 2. HUD SUPERIOR MINIMALISTA (CONTADOR Y ÚNICO CONTROL DE SONIDO) -->
+  <header id="hudTop">
+    <div class="hud-brand">
+      <span class="hud-recipient-name">Jorlenne</span>
+      <span class="hud-subtitle">Galaxia de Tulipanes</span>
+    </div>
+
+    <div class="glass-pill wish-counter-pill">
+      <span class="pulse-dot"></span>
+      <span><strong id="wishCounter" style="color: var(--gold-warm);">0 / 5</strong> promesas</span>
+    </div>
+
+    <div class="hud-right">
+      <button id="audioBtn" class="glass-pill icon-btn" title="Activar o silenciar sonido" aria-label="Activar o silenciar sonido">
+        <svg id="iconSoundOn" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 8.288a5.25 5.25 0 010 7.424M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+        </svg>
+        <svg id="iconSoundOff" class="hidden-el" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 9.75L19.5 12m0 0l2.25 2.25M19.5 12l2.25-2.25M19.5 12l-2.25 2.25m-10.5-6l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- 3. TARJETA POÉTICA DE CADA PROMESA -->
+  <div id="wishCardWrap">
+    <div id="wishCard" class="glass-panel is-hidden">
+      <button id="closeWishBtn" class="close-small" aria-label="Cerrar promesa">✕</button>
+      <div id="wishLabel" class="wish-label">Promesa I</div>
+      <h2 id="wishTitle" class="wish-title">Tu sonrisa, mi norte</h2>
+      <p id="wishText" class="wish-text"></p>
+    </div>
+  </div>
+
+  <!-- 4. CARTA FINAL EN CRISTAL (DEDICATORIA FIJA PARA JORLENNE, FIRMADA POR JACK MEJÍA) -->
+  <div id="letterOverlay" class="is-hidden">
+    <div id="letterCard" class="glass-panel">
+      <button id="closeLetterBtn" class="close-small" aria-label="Volver a la esfera">✕</button>
+      <div class="letter-tag">Desde el centro de mi universo</div>
+      <h2 class="letter-recipient">Para mi futura esposa, Jorlenne</h2>
+      <div class="letter-divider"></div>
+      <p class="letter-body">A veces me detengo a pensar en todo lo que tuvo que alinearse para que nuestros caminos se cruzaran, y cada vez tengo más claro que encontrarte ha sido la mayor fortuna de mi vida.
+
+No te amo solo por lo hermosa que eres, sino por la luz serena que llevas dentro, por la nobleza de tu corazón y por la forma tan tuya de volver extraordinario cada día que compartimos. Contigo aprendí que el amor verdadero no es una casualidad pasajera, sino la decisión sincera de cuidarnos, escucharnos y construir juntos nuestro propio hogar.
+
+Gracias por ser mi paz, mi alegría y mi compañera. Esta galaxia de tulipanes que jamás se marchitan es mi forma de recordarte que mi corazón ya eligió su destino: elegirte cada mañana y caminar toda la vida de tu mano.</p>
+      <p class="letter-signature">Con todo mi amor, Jack Mejía</p>
+      <button id="returnSphereBtn" class="btn-luminous" style="padding: 10px 24px; font-size: 0.74rem;">
+        Volver a nuestra esfera
+      </button>
+    </div>
+  </div>
+
+  <!-- 5. HUD INFERIOR -->
+  <footer id="hudBottom">
+    <p class="hint-bar">Desliza para girar la esfera 3D • Toca las 5 luces que orbitan</p>
+    <button id="openHeartBtn" class="btn-luminous">
+      <span>Abrir mi corazón</span>
+    </button>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         LAS 5 PROMESAS DEDICADAS EXCLUSIVAMENTE A JORLENNE
+         ======================================================================= */
+      const PROMISES_DATA = [
+        {
+          label: 'Promesa I',
+          title: 'Tu sonrisa, mi norte',
+          text: 'Prometo cuidar siempre esa sonrisa tuya, Jorlenne, la misma que desarma cualquier cansancio y convierte cualquier día en un lugar al que siempre quiero volver.'
+        },
+        {
+          label: 'Promesa II',
+          title: 'Elegirte cada mañana',
+          text: 'Prometo nunca dar por sentado el regalo de tenerte: elegirte con la misma admiración hoy, en nuestros años tranquilos y en cada amanecer que nos espere.'
+        },
+        {
+          label: 'Promesa III',
+          title: 'Ser tu hogar',
+          text: 'Contigo descubrí que el hogar no es un punto en el mapa: eres tú, tu voz al final del día y la paz inmensa que siento cuando tu mano busca la mía.'
+        },
+        {
+          label: 'Promesa IV',
+          title: 'Caminar a tu paso',
+          text: 'Prometo ser tu refugio cuando el mundo pese y tu mayor impulso cuando quieras volar; celebrar cada uno de tus sueños como propios y sostenerte siempre.'
+        },
+        {
+          label: 'Promesa V',
+          title: 'Toda una vida juntos',
+          text: 'Estos tulipanes jamás se marchitarán, igual que mi certeza de querer construir nuestra historia completa contigo, hasta llamarte esposa y envejecer a tu lado.'
+        }
+      ];
+
+      /* =======================================================================
+         MOTOR DE AUDIO PROCEDURAL: CAJA DE MÚSICA / CELESTA (WEB AUDIO API)
+         ======================================================================= */
+      class CelestaAudio {
+        constructor() {
+          this.ctx = null;
+          this.master = null;
+          this.muted = false;
+          this.started = false;
+          // Escala pentatónica cálida en Re mayor
+          this.notes = [293.66, 329.63, 369.99, 440.00, 493.88, 587.33, 659.25, 739.99, 880.00, 987.77];
+        }
+
+        init() {
+          if (this.started) return;
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            this.ctx = new AC();
+            this.master = this.ctx.createGain();
+            this.master.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+            this.master.gain.exponentialRampToValueAtTime(0.42, this.ctx.currentTime + 2.4);
+            this.master.connect(this.ctx.destination);
+            this.startAmbientPad();
+            this.started = true;
+          } catch (e) {
+            // Audio no soportado
+          }
+        }
+
+        startAmbientPad() {
+          if (!this.ctx) return;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 390;
+          filter.connect(this.master);
+
+          [146.83, 220.00, 277.18, 329.63].forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+            osc.frequency.value = freq;
+            osc.detune.value = (i - 1.5) * 4.2;
+            g.gain.value = 0.036;
+            osc.connect(g);
+            g.connect(filter);
+            osc.start();
+          });
+        }
+
+        toggleMute() {
+          this.muted = !this.muted;
+          if (this.ctx && this.master) {
+            const now = this.ctx.currentTime;
+            this.master.gain.cancelScheduledValues(now);
+            this.master.gain.setTargetAtTime(this.muted ? 0.0001 : 0.42, now, 0.22);
+          }
+          return this.muted;
+        }
+
+        playCelesta(idx = null, vol = 0.14, dur = 2.6) {
+          if (!this.ctx || this.muted) return;
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          const now = this.ctx.currentTime;
+          const n = idx !== null ? idx % this.notes.length : Math.floor(Math.random() * this.notes.length);
+          const freq = this.notes[n];
+
+          const osc = this.ctx.createOscillator();
+          const bell = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          const bellG = this.ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          bell.type = 'sine';
+          bell.frequency.setValueAtTime(freq * 3, now);
+          bellG.gain.setValueAtTime(0.08, now);
+          bellG.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(vol, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+          osc.connect(g);
+          bell.connect(bellG);
+          bellG.connect(g);
+          g.connect(this.master);
+
+          osc.start(now);
+          bell.start(now);
+          osc.stop(now + dur + 0.05);
+          bell.stop(now + 0.4);
+        }
+
+        playArpeggio(startIdx = 2) {
+          [0, 2, 4, 6].forEach((off, i) => {
+            setTimeout(() => this.playCelesta(startIdx + off, 0.11, 2.9), i * 88);
+          });
+        }
+      }
+
+      const audio = new CelestaAudio();
+
+      /* =======================================================================
+         CONFIGURACIÓN DE CANVAS Y SPRITES PRE-RENDERIZADOS (60 FPS)
+         ======================================================================= */
+      const canvas = document.getElementById('galaxyCanvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      let W = window.innerWidth;
+      let H = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function makeGlow(inner, mid, outer, size = 64) {
+        const c = document.createElement('canvas');
+        c.width = c.height = size;
+        const gctx = c.getContext('2d');
+        const h = size / 2;
+        const grad = gctx.createRadialGradient(h, h, 0, h, h, h);
+        grad.addColorStop(0, inner);
+        grad.addColorStop(0.3, mid);
+        grad.addColorStop(0.7, outer);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        gctx.fillStyle = grad;
+        gctx.fillRect(0, 0, size, size);
+        return c;
+      }
+
+      const glows = {
+        pink: makeGlow('rgba(255,245,250,1)', 'rgba(255,107,157,0.78)', 'rgba(217,70,239,0.16)'),
+        gold: makeGlow('rgba(255,253,235,1)', 'rgba(255,228,161,0.82)', 'rgba(255,175,190,0.16)'),
+        violet: makeGlow('rgba(248,235,255,0.95)', 'rgba(180,105,255,0.68)', 'rgba(105,35,200,0.12)')
+      };
+
+      /* =======================================================================
+         ESTADO DEL UNIVERSO Y ENTIDADES 3D
+         ======================================================================= */
+      const state = {
+        started: false,
+        time: 0,
+        rotX: 0.16,
+        rotY: 0,
+        velX: 0,
+        velY: 0.0042,
+        dragging: false,
+        dragMoved: false,
+        lastX: 0,
+        lastY: 0,
+        sphereR: 165,
+        centerX: W * 0.5,
+        centerY: H * 0.48,
+        heartMode: false,
+        heartProgress: 0,
+        discoveredWishes: 0,
+        autoOpened: false,
+        bgStars: [],
+        innerDust: [],
+        innerHearts: [],
+        tulips3D: [],
+        wishes: [],
+        ripples: [],
+        petals: [],
+        fireflies: [],
+        bigHeartPts: []
+      };
+
+      const TULIP_THEMES = [
+        { outer: '#c92376', mid: '#ff6b9d', inner: '#ffd1e3', tip: '#ffe4a1' },
+        { outer: '#d94862', mid: '#ff808b', inner: '#ffccd1', tip: '#fff0c2' },
+        { outer: '#9b2482', mid: '#e052b8', inner: '#f8c8f0', tip: '#ffe4a1' },
+        { outer: '#b83280', mid: '#f472b6', inner: '#fbcfe8', tip: '#fef08a' }
+      ];
+
+      function initSceneEntities() {
+        // Estrellas del cielo nocturno
+        state.bgStars = [];
+        const starCount = Math.min(220, Math.floor((W * H) / 5000));
+        for (let i = 0; i < starCount; i++) {
+          state.bgStars.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            r: 0.5 + Math.random() * 1.45,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.9 + Math.random() * 2.2,
+            color: ['#ffffff', '#ffe4a1', '#ffb6c1', '#d8b4fe'][i % 4]
+          });
+        }
+
+        // Polvo estelar 3D dentro de la esfera
+        state.innerDust = [];
+        for (let i = 0; i < 155; i++) {
+          const u = Math.random();
+          const v = Math.random();
+          const theta = u * 2 * Math.PI;
+          const phi = Math.acos(2 * v - 1);
+          const rad = 0.22 + Math.cbrt(Math.random()) * 0.7;
+          state.innerDust.push({
+            x: rad * Math.sin(phi) * Math.cos(theta),
+            y: rad * Math.cos(phi),
+            z: rad * Math.sin(phi) * Math.sin(theta),
+            size: 1.2 + Math.random() * 2.1,
+            color: i % 3 === 0 ? 'gold' : (i % 2 === 0 ? 'pink' : 'violet'),
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        // Diminutos corazones de luz flotando dentro de la esfera
+        state.innerHearts = [];
+        for (let i = 0; i < 20; i++) {
+          state.innerHearts.push({
+            orbitR: 0.42 + Math.random() * 0.4,
+            angle: (i / 20) * Math.PI * 2,
+            y: (Math.random() - 0.5) * 0.74,
+            speed: (0.2 + Math.random() * 0.34) * (i % 2 === 0 ? 1 : -1),
+            size: 4 + Math.random() * 4.5,
+            color: i % 2 === 0 ? '#ff8fb3' : '#ffe4a1'
+          });
+        }
+
+        // Ramo 3D de 9 tulipanes bioluminiscentes dentro de la esfera
+        state.tulips3D = [];
+        const tulipSpecs = [
+          { x: 0,     y: -0.28, z: 0,     s: 1.16, leafDir: 1 },
+          { x: -0.22, y: -0.19, z: 0.14,  s: 0.98, leafDir: -1 },
+          { x:  0.22, y: -0.18, z: 0.12,  s: 0.99, leafDir: 1 },
+          { x: -0.16, y: -0.13, z: -0.20, s: 0.92, leafDir: -1 },
+          { x:  0.17, y: -0.15, z: -0.18, s: 0.95, leafDir: 1 },
+          { x: -0.35, y: -0.02, z: -0.02, s: 0.86, leafDir: -1 },
+          { x:  0.35, y: -0.03, z:  0.02, s: 0.87, leafDir: 1 },
+          { x:  0.02, y: -0.05, z:  0.29, s: 0.89, leafDir: 1 },
+          { x: -0.03, y: -0.07, z: -0.29, s: 0.85, leafDir: -1 }
+        ];
+        tulipSpecs.forEach((sp, idx) => {
+          state.tulips3D.push({
+            bx: sp.x * 0.16,
+            by: 0.54,
+            bz: sp.z * 0.16,
+            tx: sp.x,
+            ty: sp.y,
+            tz: sp.z,
+            scale: sp.s,
+            leafDir: sp.leafDir,
+            theme: TULIP_THEMES[idx % TULIP_THEMES.length],
+            phase: idx * 0.9
+          });
+        });
+
+        // 5 Orbes de Promesas orbitando en 3D alrededor de la esfera
+        const prevDisc = state.wishes.map(w => w.discovered);
+        state.wishes = PROMISES_DATA.map((data, idx) => ({
+          id: idx,
+          data,
+          angle: (idx / 5) * Math.PI * 2 - Math.PI / 2,
+          orbitRx: 1.38,
+          orbitRy: 0.42,
+          tilt: (idx - 2) * 0.16,
+          speed: 0.23,
+          discovered: prevDisc[idx] || false,
+          sx: 0,
+          sy: 0,
+          sz: 0
+        }));
+
+        // Corazón luminoso palpitante de partículas para el clímax
+        state.bigHeartPts = [];
+        const totalPts = W < 640 ? 240 : 350;
+        for (let i = 0; i < totalPts; i++) {
+          const t = (i / totalPts) * Math.PI * 2;
+          const shell = 0.84 + Math.random() * 0.24;
+          const hx = 16 * Math.pow(Math.sin(t), 3) * shell;
+          const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * shell;
+          state.bigHeartPts.push({
+            hx, hy,
+            scatterX: (Math.random() - 0.5) * W * 1.15,
+            scatterY: (Math.random() - 0.5) * H * 1.15,
+            size: 1.6 + Math.random() * 2.4,
+            phase: Math.random() * Math.PI * 2,
+            color: i % 3 === 0 ? 'gold' : 'pink'
+          });
+        }
+      }
+
+      /* =======================================================================
+         PROYECCIÓN 3D Y FUNCIONES DE DIBUJO PROCEDURAL
+         ======================================================================= */
+      function rotate3D(x, y, z, rx, ry) {
+        const cy = Math.cos(ry), sy = Math.sin(ry);
+        const x1 = x * cy - z * sy;
+        const z1 = x * sy + z * cy;
+        const cx = Math.cos(rx), sx = Math.sin(rx);
+        const y2 = y * cx - z1 * sx;
+        const z2 = y * sx + z1 * cx;
+        return { x: x1, y: y2, z: z2 };
+      }
+
+      function drawHeartShape(c, x, y, size, color, alpha, rot = 0) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(rot);
+        c.globalAlpha = Math.max(0, Math.min(1, alpha));
+        c.fillStyle = color;
+        c.beginPath();
+        const s = size * 0.5;
+        c.moveTo(0, s * 0.35);
+        c.bezierCurveTo(-s, -s * 0.45, -s * 1.15, s * 0.85, 0, s * 1.45);
+        c.bezierCurveTo(s * 1.15, s * 0.85, s, -s * 0.45, 0, s * 0.35);
+        c.fill();
+        c.restore();
+      }
+
+      function drawTulipLeaf(c, bx, by, mx, my, side, len, alpha) {
+        const lx = bx + (mx - bx) * 0.58;
+        const ly = by + (my - by) * 0.58;
+        const tipX = lx + side * len * 0.72;
+        const tipY = ly - len * 0.78;
+
+        c.save();
+        c.globalAlpha = alpha * 0.72;
+        const grad = c.createLinearGradient(lx, ly, tipX, tipY);
+        grad.addColorStop(0, '#0f5750');
+        grad.addColorStop(1, '#6ef2cf');
+        c.fillStyle = grad;
+        c.beginPath();
+        c.moveTo(lx, ly);
+        c.quadraticCurveTo(lx + side * len * 0.58, ly - len * 0.16, tipX, tipY);
+        c.quadraticCurveTo(lx + side * len * 0.12, ly - len * 0.56, lx, ly);
+        c.fill();
+        c.restore();
+      }
+
+      function drawTulipHead(c, x, y, size, angle, theme, depthAlpha) {
+        c.save();
+        c.translate(x, y);
+        c.rotate(angle);
+        c.globalAlpha = depthAlpha;
+
+        // Halo bioluminiscente
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        c.globalAlpha = 0.44 * depthAlpha;
+        const hs = size * 3.5;
+        c.drawImage(glows.pink, -hs / 2, -hs * 0.65, hs, hs);
+        c.restore();
+
+        // Pétalo central
+        const gMid = c.createLinearGradient(0, 0, 0, -size * 1.32);
+        gMid.addColorStop(0, theme.outer);
+        gMid.addColorStop(0.62, theme.mid);
+        gMid.addColorStop(1, theme.tip);
+        c.fillStyle = gMid;
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.bezierCurveTo(-size * 0.58, -size * 0.3, -size * 0.5, -size * 0.96, 0, -size * 1.32);
+        c.bezierCurveTo(size * 0.5, -size * 0.96, size * 0.58, -size * 0.3, 0, 0);
+        c.fill();
+
+        // Pétalos laterales envolventes
+        [-1, 1].forEach(side => {
+          const gSide = c.createLinearGradient(0, 0, side * size * 0.42, -size * 1.15);
+          gSide.addColorStop(0, theme.outer);
+          gSide.addColorStop(0.58, theme.mid);
+          gSide.addColorStop(1, theme.inner);
+          c.fillStyle = gSide;
+          c.beginPath();
+          c.moveTo(0, 2);
+          c.bezierCurveTo(side * size * 0.84, -size * 0.15, side * size * 0.74, -size * 0.86, side * size * 0.2, -size * 1.12);
+          c.bezierCurveTo(side * size * 0.05, -size * 0.65, side * size * 0.08, -size * 0.2, 0, 2);
+          c.fill();
+        });
+
+        c.restore();
+      }
+
+      /* =======================================================================
+         EFECTOS INTERACTIVOS (ONDAS, LUCIÉRNAGAS Y PÉTALOS EN ESPIRAL)
+         ======================================================================= */
+      function spawnTapEffects(x, y, burstCount = 10, petalCount = 4) {
+        state.ripples.push({ x, y, r: 6, maxR: 78, alpha: 0.75 });
+
+        for (let i = 0; i < burstCount; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 0.6 + Math.random() * 2.4;
+          state.fireflies.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 0.8,
+            size: 2.2 + Math.random() * 3,
+            life: 1,
+            decay: 0.012 + Math.random() * 0.014,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        for (let i = 0; i < petalCount; i++) {
+          state.petals.push({
+            x: x + (Math.random() - 0.5) * 34,
+            y: y + (Math.random() - 0.5) * 24,
+            vy: -0.9 - Math.random() * 1.3,
+            spiralPhase: Math.random() * Math.PI * 2,
+            spiralAmp: 0.9 + Math.random() * 1.5,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.06,
+            size: 6 + Math.random() * 6,
+            color: ['#ff6b9d', '#ffb6c1', '#e052b8', '#ffe4a1'][Math.floor(Math.random() * 4)],
+            life: 1,
+            decay: 0.0065 + Math.random() * 0.0055
+          });
+        }
+      }
+
+      /* =======================================================================
+         RENDERIZADO PRINCIPAL (60 FPS)
+         ======================================================================= */
+      function drawCosmosAndAuroras(t) {
+        // Fondo cósmico azul noche y violeta profundo
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#04020d');
+        bg.addColorStop(0.45, '#0c0626');
+        bg.addColorStop(0.8, '#170830');
+        bg.addColorStop(1, '#1f0936');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Auroras boreales suaves (violeta, azul noche, magenta y oro rosa)
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const auroraBands = [
+          { y: H * 0.22, amp: 38, freq: 0.0031, spd: 0.42, color: 'rgba(82, 46, 198, 0.22)' },
+          { y: H * 0.34, amp: 46, freq: 0.0024, spd: -0.34, color: 'rgba(220, 62, 152, 0.17)' },
+          { y: H * 0.45, amp: 32, freq: 0.0038, spd: 0.26, color: 'rgba(244, 186, 168, 0.13)' }
+        ];
+        auroraBands.forEach((b, idx) => {
+          const grad = ctx.createLinearGradient(0, b.y - 115, 0, b.y + 125);
+          grad.addColorStop(0, 'rgba(0,0,0,0)');
+          grad.addColorStop(0.5, b.color);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(0, b.y + 125);
+          for (let x = 0; x <= W; x += 28) {
+            const wave = Math.sin(x * b.freq + t * b.spd + idx) * b.amp + Math.cos(x * b.freq * 0.5 - t * 0.28) * 18;
+            ctx.lineTo(x, b.y + wave);
+          }
+          ctx.lineTo(W, b.y + 125);
+          ctx.closePath();
+          ctx.fill();
+        });
+        ctx.restore();
+
+        // Estrellas titilantes
+        for (let i = 0; i < state.bgStars.length; i++) {
+          const s = state.bgStars[i];
+          const a = 0.28 + 0.68 * Math.sin(t * s.speed + s.phase);
+          ctx.globalAlpha = Math.max(0.1, a);
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawBigHeartBackground(t) {
+        if (state.heartProgress < 0.01) return;
+        const p = state.heartProgress;
+        const ease = p * p * (3 - 2 * p);
+        // Latido orgánico
+        const beat = 1 + (0.055 * Math.sin(t * 3.1) + 0.025 * Math.sin(t * 6.2)) * ease;
+        const scale = (Math.min(W, H) * 0.0215) * beat;
+        const cx = W * 0.5;
+        const cy = H * 0.48;
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < state.bigHeartPts.length; i++) {
+          const pt = state.bigHeartPts[i];
+          const x = cx + pt.scatterX * (1 - ease) + pt.hx * scale * ease;
+          const y = cy + pt.scatterY * (1 - ease) + pt.hy * scale * ease;
+          const sparkle = 0.6 + 0.4 * Math.sin(t * 3 + pt.phase);
+          const sz = pt.size * 6.5 * ease;
+          ctx.globalAlpha = 0.8 * ease * sparkle;
+          ctx.drawImage(pt.color === 'gold' ? glows.gold : glows.pink, x - sz / 2, y - sz / 2, sz, sz);
+        }
+        ctx.restore();
+      }
+
+      function drawRoseGoldBase(cx, cy, R, alpha) {
+        if (alpha <= 0.02) return;
+        const baseY = cy + R * 0.94;
+        const baseW = R * 0.72;
+        const baseH = R * 0.22;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Reflejo suave bajo el pedestal
+        const shadowGrad = ctx.createRadialGradient(cx, baseY + baseH * 1.25, 2, cx, baseY + baseH * 1.25, baseW * 1.25);
+        shadowGrad.addColorStop(0, 'rgba(255, 130, 175, 0.28)');
+        shadowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = shadowGrad;
+        ctx.beginPath();
+        ctx.ellipse(cx, baseY + baseH * 1.25, baseW * 1.25, baseH * 0.6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Pedestal metálico estilo oro rosa
+        const metalGrad = ctx.createLinearGradient(cx - baseW, baseY, cx + baseW, baseY);
+        metalGrad.addColorStop(0, '#6a3846');
+        metalGrad.addColorStop(0.24, '#e6afa4');
+        metalGrad.addColorStop(0.5, '#fff1e8');
+        metalGrad.addColorStop(0.76, '#d9958b');
+        metalGrad.addColorStop(1, '#592c39');
+
+        ctx.fillStyle = metalGrad;
+        ctx.beginPath();
+        ctx.moveTo(cx - baseW * 0.7, baseY);
+        ctx.lineTo(cx + baseW * 0.7, baseY);
+        ctx.quadraticCurveTo(cx + baseW * 0.94, baseY + baseH * 0.88, cx + baseW * 0.84, baseY + baseH * 1.08);
+        ctx.ellipse(cx, baseY + baseH * 1.08, baseW * 0.84, baseH * 0.28, 0, 0, Math.PI);
+        ctx.quadraticCurveTo(cx - baseW * 0.94, baseY + baseH * 0.88, cx - baseW * 0.7, baseY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Anillo superior pulido donde descansa el cristal
+        ctx.strokeStyle = 'rgba(255, 244, 236, 0.8)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.ellipse(cx, baseY + 2, baseW * 0.7, baseH * 0.2, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Grabado sutil y elegante "Jorlenne" en el frente del pedestal de oro rosa
+        const fontSize = Math.max(11, Math.round(R * 0.105));
+        ctx.font = `italic 600 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const textY = baseY + baseH * 0.68;
+
+        // Brillo inferior del grabado (efecto bajorrelieve metálico)
+        ctx.fillStyle = 'rgba(255, 246, 238, 0.62)';
+        ctx.fillText('Jorlenne', cx, textY + 0.9);
+        // Trazo principal grabado
+        ctx.fillStyle = 'rgba(84, 34, 48, 0.82)';
+        ctx.fillText('Jorlenne', cx, textY);
+
+        ctx.restore();
+      }
+
+      function drawCrystalSphereScene(t) {
+        const sphereAlpha = Math.max(0, 1 - state.heartProgress * 1.25);
+        if (sphereAlpha <= 0.01) return;
+
+        const cx = state.centerX;
+        const cy = state.centerY + Math.sin(t * 1.3) * 5;
+        const R = state.sphereR * (1 + state.heartProgress * 0.35);
+
+        // Halo luminoso detrás de la esfera
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.26 * sphereAlpha;
+        const haloR = R * 1.55;
+        ctx.drawImage(glows.pink, cx - haloR, cy - haloR, haloR * 2, haloR * 2);
+        ctx.restore();
+
+        // 1. Base de oro rosa con grabado "Jorlenne"
+        drawRoseGoldBase(cx, cy, R, sphereAlpha);
+
+        // 2. Orbes de promesas orbitando DETRÁS de la esfera
+        updateAndDrawWishes(cx, cy, R, t, false, sphereAlpha);
+
+        // 3. Interior de la Esfera (recortado)
+        ctx.save();
+        ctx.globalAlpha = sphereAlpha;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Nebulosa interior
+        const innerBg = ctx.createRadialGradient(cx, cy - R * 0.15, R * 0.05, cx, cy, R);
+        innerBg.addColorStop(0, 'rgba(78, 22, 114, 0.55)');
+        innerBg.addColorStop(0.55, 'rgba(26, 8, 56, 0.72)');
+        innerBg.addColorStop(1, 'rgba(8, 3, 24, 0.88)');
+        ctx.fillStyle = innerBg;
+        ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+        // Cola de renderizado 3D ordenada por profundidad Z
+        const renderQueue = [];
+
+        for (let i = 0; i < state.innerDust.length; i++) {
+          const d = state.innerDust[i];
+          const p = rotate3D(d.x, d.y, d.z, state.rotX, state.rotY);
+          renderQueue.push({
+            type: 'dust',
+            z: p.z,
+            x: cx + p.x * R,
+            y: cy + p.y * R,
+            size: d.size * (0.75 + (p.z + 1) * 0.35),
+            color: d.color,
+            phase: d.phase
+          });
+        }
+
+        for (let i = 0; i < state.innerHearts.length; i++) {
+          const h = state.innerHearts[i];
+          const ang = h.angle + t * h.speed;
+          const hx = Math.cos(ang) * h.orbitR;
+          const hz = Math.sin(ang) * h.orbitR;
+          const hy = h.y + Math.sin(t * 1.8 + i) * 0.05;
+          const p = rotate3D(hx, hy, hz, state.rotX, state.rotY);
+          renderQueue.push({
+            type: 'heart',
+            z: p.z,
+            x: cx + p.x * R,
+            y: cy + p.y * R,
+            size: h.size * (0.7 + (p.z + 1) * 0.3),
+            color: h.color
+          });
+        }
+
+        for (let i = 0; i < state.tulips3D.length; i++) {
+          const tp = state.tulips3D[i];
+          const sway = Math.sin(t * 1.5 + tp.phase) * 0.03;
+          const pb = rotate3D(tp.bx, tp.by, tp.bz, state.rotX, state.rotY);
+          const pt = rotate3D(tp.tx + sway, tp.ty, tp.tz, state.rotX, state.rotY);
+          renderQueue.push({
+            type: 'tulip',
+            z: pt.z,
+            bx: cx + pb.x * R,
+            by: cy + pb.y * R,
+            tx: cx + pt.x * R,
+            ty: cy + pt.y * R,
+            scale: tp.scale * (0.76 + (pt.z + 1) * 0.22),
+            leafDir: tp.leafDir,
+            theme: tp.theme
+          });
+        }
+
+        renderQueue.sort((a, b) => a.z - b.z);
+
+        for (let i = 0; i < renderQueue.length; i++) {
+          const item = renderQueue[i];
+          const depthAlpha = Math.max(0.28, Math.min(1, 0.6 + item.z * 0.45));
+
+          if (item.type === 'dust') {
+            const spr = glows[item.color];
+            const sz = item.size * 5.2;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalAlpha = depthAlpha * (0.55 + 0.45 * Math.sin(t * 3 + item.phase));
+            ctx.drawImage(spr, item.x - sz / 2, item.y - sz / 2, sz, sz);
+            ctx.restore();
+          } else if (item.type === 'heart') {
+            drawHeartShape(ctx, item.x, item.y, item.size, item.color, depthAlpha * 0.9, Math.sin(t + item.z) * 0.25);
+          } else if (item.type === 'tulip') {
+            const midX = (item.bx + item.tx) * 0.5 + (item.tx - cx) * 0.15;
+            const midY = (item.by + item.ty) * 0.5 + R * 0.08;
+
+            // Hoja suave
+            drawTulipLeaf(ctx, item.bx, item.by, midX, midY, item.leafDir, R * 0.22 * item.scale, depthAlpha);
+
+            // Tallo luminoso curvo
+            const sg = ctx.createLinearGradient(item.bx, item.by, item.tx, item.ty);
+            sg.addColorStop(0, 'rgba(20, 95, 88, 0.72)');
+            sg.addColorStop(1, 'rgba(126, 242, 212, 0.96)');
+            ctx.strokeStyle = sg;
+            ctx.lineWidth = Math.max(1.5, R * 0.015 * item.scale);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(item.bx, item.by);
+            ctx.quadraticCurveTo(midX, midY, item.tx, item.ty);
+            ctx.stroke();
+
+            // Flor del tulipán
+            const angle = Math.atan2(item.ty - midY, item.tx - midX) + Math.PI / 2;
+            drawTulipHead(ctx, item.tx, item.ty, R * 0.155 * item.scale, angle * 0.7, item.theme, depthAlpha);
+          }
+        }
+
+        // Reflejos de vidrio realistas
+        const rimGrad = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R);
+        rimGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+        rimGrad.addColorStop(0.84, 'rgba(255, 182, 215, 0.14)');
+        rimGrad.addColorStop(0.95, 'rgba(255, 228, 161, 0.34)');
+        rimGrad.addColorStop(1, 'rgba(200, 150, 255, 0.52)');
+        ctx.fillStyle = rimGrad;
+        ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+        // Reflejo especular superior izquierdo
+        ctx.save();
+        ctx.translate(cx - R * 0.34, cy - R * 0.36);
+        ctx.rotate(-0.62);
+        const specGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, R * 0.36);
+        specGrad.addColorStop(0, 'rgba(255, 255, 255, 0.56)');
+        specGrad.addColorStop(0.55, 'rgba(255, 235, 245, 0.16)');
+        specGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = specGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, R * 0.34, R * 0.14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore(); // Fin clip esfera
+
+        // Borde cristalino iridiscente
+        ctx.save();
+        ctx.globalAlpha = sphereAlpha;
+        const borderGrad = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+        borderGrad.addColorStop(0, 'rgba(255, 245, 250, 0.75)');
+        borderGrad.addColorStop(0.35, 'rgba(255, 140, 195, 0.5)');
+        borderGrad.addColorStop(0.7, 'rgba(180, 130, 255, 0.45)');
+        borderGrad.addColorStop(1, 'rgba(255, 228, 161, 0.75)');
+        ctx.strokeStyle = borderGrad;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+
+        // 4. Orbes de promesas orbitando DELANTE de la esfera
+        updateAndDrawWishes(cx, cy, R, t, true, sphereAlpha);
+      }
+
+      function updateAndDrawWishes(cx, cy, R, t, frontPass, alpha) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < state.wishes.length; i++) {
+          const w = state.wishes[i];
+          const a = w.angle + t * w.speed;
+          const ox = Math.cos(a) * R * w.orbitRx;
+          const oz = Math.sin(a) * R * w.orbitRx;
+          const oy = Math.sin(a + w.tilt * 3) * R * w.orbitRy + Math.sin(t * 1.8 + i) * 6;
+
+          w.sx = cx + ox;
+          w.sy = cy + oy;
+          w.sz = oz;
+
+          const isFront = oz >= 0;
+          if (isFront !== frontPass) continue;
+
+          const scale = 0.78 + ((oz / (R * w.orbitRx)) + 1) * 0.22;
+          const pulse = 1 + 0.16 * Math.sin(t * 3 + i);
+          const halo = (w.discovered ? 48 : 38) * scale * pulse;
+
+          ctx.globalAlpha = alpha * (isFront ? 0.96 : 0.48);
+          ctx.drawImage(w.discovered ? glows.gold : glows.pink, w.sx - halo / 2, w.sy - halo / 2, halo, halo);
+
+          ctx.fillStyle = w.discovered ? '#fff8d6' : '#ffe3f0';
+          ctx.beginPath();
+          ctx.arc(w.sx, w.sy, (w.discovered ? 6.6 : 5.4) * scale, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (!w.discovered) {
+            const ringR = 10 + ((t * 12 + i * 7) % 15);
+            ctx.strokeStyle = `rgba(255, 228, 161, ${Math.max(0, 1 - (ringR - 10) / 15) * 0.52 * alpha})`;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.arc(w.sx, w.sy, ringR, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawInteractiveFX() {
+        for (let i = state.ripples.length - 1; i >= 0; i--) {
+          const rp = state.ripples[i];
+          rp.r += 2.2;
+          rp.alpha *= 0.94;
+          if (rp.alpha < 0.02 || rp.r > rp.maxR) {
+            state.ripples.splice(i, 1);
+            continue;
+          }
+          ctx.strokeStyle = `rgba(255, 228, 161, ${rp.alpha})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = state.fireflies.length - 1; i >= 0; i--) {
+          const f = state.fireflies[i];
+          f.x += f.vx + Math.sin(state.time * 4 + f.phase) * 0.4;
+          f.y += f.vy;
+          f.vx *= 0.98;
+          f.life -= f.decay;
+          if (f.life <= 0) {
+            state.fireflies.splice(i, 1);
+            continue;
+          }
+          const sz = f.size * 5.5;
+          ctx.globalAlpha = f.life;
+          ctx.drawImage(glows.gold, f.x - sz / 2, f.y - sz / 2, sz, sz);
+        }
+        ctx.restore();
+
+        for (let i = state.petals.length - 1; i >= 0; i--) {
+          const p = state.petals[i];
+          p.spiralPhase += 0.07;
+          p.x += Math.cos(p.spiralPhase) * p.spiralAmp;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          p.life -= p.decay;
+          if (p.life <= 0) {
+            state.petals.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = p.life * 0.88;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size * 0.45, p.size, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      /* =======================================================================
+         BUCLE DE ANIMACIÓN
+         ======================================================================= */
+      let lastTs = 0;
+      function animate(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        state.time += dt;
+
+        // Inercia suave de rotación 3D
+        if (!state.dragging) {
+          state.rotY += state.velY;
+          state.rotX += state.velX;
+          state.velY += (0.0042 - state.velY) * 0.03;
+          state.velX *= 0.94;
+          state.rotX = Math.max(-0.75, Math.min(0.75, state.rotX));
+        }
+
+        const targetH = state.heartMode ? 1 : 0;
+        state.heartProgress += (targetH - state.heartProgress) * Math.min(1, dt * 2.4);
+
+        // Pétalos de tulipán flotando durante la carta
+        if (state.heartMode && Math.random() < 0.18) {
+          state.petals.push({
+            x: Math.random() * W,
+            y: H + 10,
+            vy: -1.1 - Math.random() * 1.1,
+            spiralPhase: Math.random() * Math.PI * 2,
+            spiralAmp: 1.15,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.05,
+            size: 6 + Math.random() * 5,
+            color: ['#ff6b9d', '#ffb6c1', '#ffe4a1'][Math.floor(Math.random() * 3)],
+            life: 1,
+            decay: 0.005
+          });
+        }
+
+        drawCosmosAndAuroras(state.time);
+        drawBigHeartBackground(state.time);
+        drawCrystalSphereScene(state.time);
+        drawInteractiveFX();
+
+        requestAnimationFrame(animate);
+      }
+
+      /* =======================================================================
+         INTERACCIÓN TÁCTIL, MOUSE Y UI
+         ======================================================================= */
+      const introVeil = document.getElementById('introVeil');
+      const enterBtn = document.getElementById('enterBtn');
+      const hudTop = document.getElementById('hudTop');
+      const hudBottom = document.getElementById('hudBottom');
+      const wishCounterEl = document.getElementById('wishCounter');
+      const wishCard = document.getElementById('wishCard');
+      const wishLabel = document.getElementById('wishLabel');
+      const wishTitle = document.getElementById('wishTitle');
+      const wishText = document.getElementById('wishText');
+      const closeWishBtn = document.getElementById('closeWishBtn');
+      const openHeartBtn = document.getElementById('openHeartBtn');
+      const letterOverlay = document.getElementById('letterOverlay');
+      const closeLetterBtn = document.getElementById('closeLetterBtn');
+      const returnSphereBtn = document.getElementById('returnSphereBtn');
+      const audioBtn = document.getElementById('audioBtn');
+      const iconSoundOn = document.getElementById('iconSoundOn');
+      const iconSoundOff = document.getElementById('iconSoundOff');
+
+      enterBtn.addEventListener('click', () => {
+        state.started = true;
+        audio.init();
+        audio.playArpeggio(2);
+        introVeil.classList.add('veil-gone');
+        hudTop.classList.add('visible');
+        hudBottom.classList.add('visible');
+        spawnTapEffects(state.centerX, state.centerY, 18, 6);
+      });
+
+      audioBtn.addEventListener('click', () => {
+        if (!audio.started) audio.init();
+        const muted = audio.toggleMute();
+        iconSoundOn.classList.toggle('hidden-el', muted);
+        iconSoundOff.classList.toggle('hidden-el', !muted);
+      });
+
+      function showWish(w) {
+        wishLabel.textContent = w.data.label;
+        wishTitle.textContent = w.data.title;
+        wishText.textContent = w.data.text;
+        wishCard.classList.remove('is-hidden');
+        wishCard.classList.add('is-visible');
+      }
+
+      function hideWish() {
+        wishCard.classList.remove('is-visible');
+        wishCard.classList.add('is-hidden');
+      }
+
+      closeWishBtn.addEventListener('click', hideWish);
+
+      function setHeartMode(active) {
+        state.heartMode = active;
+        if (active) {
+          hideWish();
+          audio.playArpeggio(4);
+          spawnTapEffects(W * 0.5, H * 0.48, 32, 16);
+          letterOverlay.classList.remove('is-hidden');
+          letterOverlay.classList.add('is-visible');
+        } else {
+          letterOverlay.classList.remove('is-visible');
+          letterOverlay.classList.add('is-hidden');
+        }
+      }
+
+      openHeartBtn.addEventListener('click', () => setHeartMode(true));
+      closeLetterBtn.addEventListener('click', () => setHeartMode(false));
+      returnSphereBtn.addEventListener('click', () => setHeartMode(false));
+
+      // Eventos táctiles y mouse con prevención de scroll en móvil
+      function onStart(x, y) {
+        state.dragging = true;
+        state.dragMoved = false;
+        state.lastX = x;
+        state.lastY = y;
+      }
+
+      function onMove(x, y) {
+        if (!state.dragging) return;
+        const dx = x - state.lastX;
+        const dy = y - state.lastY;
+        if (Math.hypot(dx, dy) > 4) state.dragMoved = true;
+
+        state.rotY += dx * 0.008;
+        state.rotX = Math.max(-0.75, Math.min(0.75, state.rotX + dy * 0.006));
+        state.velY = dx * 0.0035;
+        state.velX = dy * 0.0025;
+        state.lastX = x;
+        state.lastY = y;
+      }
+
+      function onEnd(x, y) {
+        state.dragging = false;
+        if (!state.started || state.dragMoved || state.heartMode) return;
+
+        // Comprobar si tocó uno de los 5 orbes de promesas (hitbox generosa para móvil)
+        const hitR = W < 640 ? 42 : 32;
+        for (let i = 0; i < state.wishes.length; i++) {
+          const w = state.wishes[i];
+          if (Math.hypot(x - w.sx, y - w.sy) <= hitR) {
+            if (!w.discovered) {
+              w.discovered = true;
+              state.discoveredWishes++;
+              wishCounterEl.textContent = `${state.discoveredWishes} / 5`;
+            }
+            audio.playArpeggio(i);
+            spawnTapEffects(w.sx, w.sy, 16, 6);
+            showWish(w);
+
+            if (state.discoveredWishes === 5 && !state.autoOpened) {
+              state.autoOpened = true;
+              setTimeout(() => {
+                if (!state.heartMode) setHeartMode(true);
+              }, 3600);
+            }
+            return;
+          }
+        }
+
+        // Toque en cualquier otra parte de la pantalla
+        spawnTapEffects(x, y, 10, 4);
+        audio.playCelesta(null, 0.13, 2.2);
+      }
+
+      canvas.addEventListener('mousedown', (e) => onStart(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', (e) => onEnd(e.clientX, e.clientY));
+
+      canvas.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        const t = e.touches[0];
+        onStart(t.clientX, t.clientY);
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        const t = e.touches[0];
+        onMove(t.clientX, t.clientY);
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        const t = e.changedTouches[0];
+        onEnd(t.clientX, t.clientY);
+      }, { passive: false });
+
+      /* =======================================================================
+         REDIMENSIONADO E INICIO
+         ======================================================================= */
+      function resize() {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        state.centerX = W * 0.5;
+        state.centerY = H * 0.47;
+        state.sphereR = Math.min(W * 0.34, H * 0.27, 210);
+
+        initSceneEntities();
+      }
+
+      window.addEventListener('resize', resize);
+      window.onload = function () {
+        resize();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
